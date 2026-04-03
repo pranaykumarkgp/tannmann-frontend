@@ -1,66 +1,135 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import { useState } from "react";
 
 export default function Home() {
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+  });
+
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async () => {
+    try {
+      const res = await fetch("http://localhost:8080/api/users/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          phoneNumber: form.phone, // ✅ correct key
+        }),
+      });
+
+      if (res.ok) {
+        alert("Submitted successfully!");
+      } else {
+        alert("Error submitting form");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Server error");
+    }
+  };
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div style={styles.container}>
+      <div style={styles.card}>
+        <h1 style={styles.title}>🌅 Good Morning</h1>
+
+        <input
+          name="name"
+          value={form.name}
+          onChange={handleChange}
+          placeholder="Your Name"
+          style={styles.input}
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+        <input
+          name="email"
+          value={form.email}
+          onChange={handleChange}
+          placeholder="Email Address"
+          style={styles.input}
+        />
+
+        <input
+          name="phone"
+          value={form.phone}
+          onChange={handleChange}
+          placeholder="Phone Number"
+          style={styles.input}
+        />
+
+        <button
+          onClick={handleSubmit}
+          style={{
+            ...styles.button,
+            opacity: loading ? 0.7 : 1,
+          }}
+          disabled={loading}
+        >
+          {loading ? "Submitting..." : "Submit"}
+        </button>
+
+        {message && <p style={styles.message}>{message}</p>}
+      </div>
     </div>
   );
 }
+
+const styles = {
+  container: {
+    minHeight: "100vh",
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+    background: "linear-gradient(135deg, #667eea, #764ba2)",
+  },
+  card: {
+    background: "rgba(255, 255, 255, 0.15)",
+    backdropFilter: "blur(12px)",
+    padding: "30px",
+    borderRadius: "16px",
+    width: "320px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    boxShadow: "0 8px 25px rgba(0,0,0,0.2)",
+  },
+  title: {
+    textAlign: "center",
+    color: "#fff",
+    marginBottom: "10px",
+  },
+  input: {
+    padding: "12px",
+    borderRadius: "8px",
+    border: "none",
+    outline: "none",
+    fontSize: "14px",
+  },
+  button: {
+    padding: "12px",
+    borderRadius: "8px",
+    border: "none",
+    backgroundColor: "#ff7a18",
+    color: "#fff",
+    fontWeight: "bold",
+    cursor: "pointer",
+  },
+  message: {
+    textAlign: "center",
+    color: "#fff",
+    marginTop: "10px",
+    fontSize: "14px",
+  },
+};
